@@ -2,29 +2,141 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-canvas: #FAFAF9;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F2F2EF;
+  --border-line: #E6E6E2;
+  --text-ink: #0C0C0E;
+  --text-muted: #5C5C63;
+  --accent: #141416;
+  --accent-hover: #2A2A2F;
+  --accent-soft: #EFEFEC;
+  --accent-fg: #FFFFFF;
+  --navy: #0F0F12;
+  --console-bg: #101013;
+  --console-bar: #17171B;
+  --console-line: #27272C;
+  --console-ink: #F4F4F5;
+  --console-muted: #A1A1AA;
+  --status-amber: #FFB224;
+  --ambient-top: rgba(12, 12, 14, 0.045);
+  --ambient-warm: rgba(217, 155, 0, 0.055);
+  --spotlight: rgba(12, 12, 14, 0.04);
+  --grid-line: rgba(12, 12, 14, 0.045);
+  --dot-color: rgba(12, 12, 14, 0.11);
+}
+
+.dark {
+  --bg-canvas: #0A0A0B;
+  --bg-surface: #111113;
+  --bg-subtle: #18181B;
+  --border-line: #222226;
+  --text-ink: #F5F5F4;
+  --text-muted: #9B9BA3;
+  --accent: #F5F5F4;
+  --accent-hover: #FFFFFF;
+  --accent-soft: #1F1F24;
+  --accent-fg: #0A0A0B;
+  --navy: #0A0A0B;
+  --console-bg: #0D0D10;
+  --console-bar: #141418;
+  --console-line: #232328;
+  --console-ink: #F4F4F5;
+  --console-muted: #A1A1AA;
+  --status-amber: #FFB224;
+  --ambient-top: rgba(255, 255, 255, 0.055);
+  --ambient-warm: rgba(255, 178, 36, 0.055);
+  --spotlight: rgba(255, 255, 255, 0.045);
+  --grid-line: rgba(255, 255, 255, 0.036);
+  --dot-color: rgba(255, 255, 255, 0.09);
+}
+
 html {
-  scroll-behavior: smooth;
-  background-color: #020010;
+  scroll-padding-top: 76px;
+  background-color: var(--bg-canvas);
+  color: var(--text-ink);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
+  background-color: var(--bg-canvas);
+  color: var(--text-ink);
+  font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 4px;
-}
-::-webkit-scrollbar-track { background: #020010; }
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #7c3aed, #06b6d4);
-  border-radius: 4px;
+h1, h2, h3 {
+  text-wrap: balance;
 }
 
-/* Selection */
+/* Lightweight static dot pattern used only on the BillForge diagram canvas */
+.bg-arch-dots {
+  background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Minimal elevation helper — single compositor-friendly hairline shadow */
+.surface-elevated {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.dark .surface-elevated {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+}
+
 ::selection {
-  background: rgba(168, 85, 247, 0.3);
-  color: white;
+  background: rgba(12, 12, 14, 0.14);
+  color: var(--text-ink);
+}
+
+.dark ::selection {
+  background: rgba(255, 178, 36, 0.28);
+  color: #F5F5F4;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-line);
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0C0C0E !important;
+  }
 }
