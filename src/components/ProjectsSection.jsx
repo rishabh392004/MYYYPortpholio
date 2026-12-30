@@ -150,7 +150,7 @@ export function ProjectsSection() {
                 Selected work
               </h2>
               <p className="text-base sm:text-lg text-muted leading-relaxed">
-                Verified repositories from GitHub covering multi-tenant billing APIs, AI crop diagnostics, forecast blending, and full-stack web apps.
+                Billing APIs, AI crop diagnostics, forecast blending and full-stack web apps.
               </p>
             </div>
 

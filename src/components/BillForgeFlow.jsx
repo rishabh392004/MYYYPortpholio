@@ -91,7 +91,7 @@ function NodeButton({ node, isCurrent, isSelected, onClick }) {
           {node.label}
         </span>
         <span
-          className={`font-mono text-[10px] shrink-0 tabular-nums ${
+          className={`font-mono text-xs shrink-0 tabular-nums ${
             isCurrent ? 'opacity-75' : 'text-muted'
           }`}
         >
@@ -99,7 +99,7 @@ function NodeButton({ node, isCurrent, isSelected, onClick }) {
         </span>
       </div>
       <span
-        className={`block font-mono text-[11px] mt-1 truncate ${
+        className={`block font-mono text-xs mt-1 truncate ${
           isCurrent ? 'opacity-80' : 'text-muted'
         }`}
       >
@@ -188,7 +188,7 @@ export function BillForgeFlow() {
                 type="button"
                 onClick={() => handleFlowSwitch(item.id)}
                 aria-pressed={active}
-                className={`px-2.5 py-1.5 rounded-md font-mono text-[11px] sm:text-xs transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-2.5 py-1.5 rounded-md font-mono text-xs sm:text-xs transition-colors whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-surface text-ink border border-line shadow-sm'
                     : 'text-muted border border-transparent hover:text-ink'
@@ -248,7 +248,7 @@ export function BillForgeFlow() {
 
         <div className="flex items-center gap-3 px-1">
           <span className="h-px flex-1 bg-line" aria-hidden="true" />
-          <span className="font-mono text-[10px] text-muted whitespace-nowrap">
+          <span className="font-mono text-xs text-muted whitespace-nowrap">
             Cache &amp; persistence layer
           </span>
           <span className="h-px flex-1 bg-line" aria-hidden="true" />
@@ -274,7 +274,7 @@ export function BillForgeFlow() {
               ? `Step ${stepIndex + 1}/${flow.steps.length} · ${inspectedNode.label}`
               : inspectedNode.label}
           </span>
-          <span className="font-mono text-[11px] text-console-muted break-all">
+          <span className="font-mono text-xs text-console-muted break-all">
             {inspectedNode.file}
           </span>
         </div>

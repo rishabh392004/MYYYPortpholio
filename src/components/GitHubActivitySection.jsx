@@ -39,6 +39,9 @@ export function GitHubActivitySection() {
     loadActivity();
   }, [loadActivity]);
 
+  // A failed third-party call should not leave an error box on a portfolio.
+  if (error && !data) return null;
+
   return (
     <section id="github" className="py-16 sm:py-20 border-b border-line">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-8">
@@ -49,7 +52,7 @@ export function GitHubActivitySection() {
                 GitHub activity
               </h2>
               <p className="text-base text-muted leading-relaxed">
-                Recent public events and pushed repositories fetched server-side and cached for{' '}
+                Recent commits and repositories from{' '}
                 <a
                   href={profile.githubUrl}
                   target="_blank"

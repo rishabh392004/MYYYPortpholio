@@ -249,7 +249,7 @@ export function Hero({
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-line bg-surface text-muted hover:text-ink hover:bg-subtle transition-colors whitespace-nowrap shrink-0"
             >
               <Search className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="font-mono text-[11px]">Ctrl K</span>
+              <span className="font-mono text-xs">Ctrl K</span>
             </button>
 
             <button

@@ -88,7 +88,7 @@ export function ContactSection() {
               Hiring a backend intern?
             </h2>
             <p className="text-base text-muted leading-relaxed">
-              Send a <span className="font-mono text-sm text-ink">POST /api/contact</span> request using the form. It validates with Zod on the server, applies IP rate limiting, and includes honeypot spam protection.
+              Tell me about the internship, role or project. You can also email or call me directly.
             </p>
           </div>
 
@@ -180,7 +180,7 @@ export function ContactSection() {
                 <span className="text-accent mr-2">POST</span>
                 /api/contact
               </span>
-              <span className="font-mono text-[11px] text-muted">Rate limit: 5 / 10m</span>
+              <span className="font-mono text-xs text-muted">Rate limit: 5 / 10m</span>
             </div>
 
             {/* Honeypot spam protection field — hidden from humans & screen readers */}

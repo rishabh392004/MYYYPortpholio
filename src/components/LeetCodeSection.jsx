@@ -111,10 +111,10 @@ function SolvedRing({ solved, totals }) {
         <span className="font-mono text-2xl font-bold text-ink tabular-nums leading-none">
           {solved.all}
         </span>
-        <span className="font-mono text-[11px] text-muted tabular-nums mt-1">
+        <span className="font-mono text-xs text-muted tabular-nums mt-1">
           /{totals?.all || '—'}
         </span>
-        <span className="text-[11px] text-muted mt-0.5">Solved</span>
+        <span className="text-xs text-muted mt-0.5">Solved</span>
       </div>
     </div>
   );
@@ -287,7 +287,7 @@ export function LeetCodeSection({ onStatsLoaded }) {
                         <Award className="w-4 h-4 text-[#D99B00] dark:text-[#FFB224] shrink-0" aria-hidden="true" />
                         <div className="min-w-0">
                           <p className="text-xs font-medium text-ink truncate">{badge.name}</p>
-                          <p className="font-mono text-[10px] text-muted tabular-nums">
+                          <p className="font-mono text-xs text-muted tabular-nums">
                             {badge.creationDate}
                           </p>
                         </div>
@@ -334,7 +334,7 @@ export function LeetCodeSection({ onStatsLoaded }) {
                   >
                     <div
                       aria-hidden="true"
-                      className="flex flex-col gap-[3px] pr-1 text-[10px] font-mono text-muted shrink-0 select-none"
+                      className="flex flex-col gap-[3px] pr-1 text-xs font-mono text-muted shrink-0 select-none"
                     >
                       {['', 'Mon', '', 'Wed', '', 'Fri', ''].map((label, idx) => (
                         <span
@@ -374,7 +374,7 @@ export function LeetCodeSection({ onStatsLoaded }) {
                               </div>
                             ))}
                           </div>
-                          <span className="font-mono text-[11px] text-muted">{month.label}</span>
+                          <span className="font-mono text-xs text-muted">{month.label}</span>
                         </div>
                       ))}
                     </div>
@@ -394,7 +394,7 @@ export function LeetCodeSection({ onStatsLoaded }) {
                     )}
                   </p>
 
-                  <div className="flex items-center gap-1.5 text-[11px] font-mono text-muted">
+                  <div className="flex items-center gap-1.5 text-xs font-mono text-muted">
                     <span>Less</span>
                     <span className="w-3 h-3 rounded-[2.5px] bg-[#EBEDF0] dark:bg-[#232329]" aria-hidden="true" />
                     <span className="w-3 h-3 rounded-[2.5px] bg-[#9BE9A8] dark:bg-[#0E4429]" aria-hidden="true" />

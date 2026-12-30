@@ -148,9 +148,9 @@ export function CommandPalette({
                   >
                     <div className="min-w-0">
                       <span className="font-medium block truncate">{item.label}</span>
-                      <span className="text-[11px] text-muted">{item.group}</span>
+                      <span className="text-xs text-muted">{item.group}</span>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted shrink-0">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted shrink-0">
                       <span>{item.hint}</span>
                       {active && <CornerDownLeft className="w-3 h-3 text-accent" aria-hidden="true" />}
                     </span>

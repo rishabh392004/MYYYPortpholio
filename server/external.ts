@@ -127,6 +127,8 @@ export async function getGitHubActivity(): Promise<GitHubPayload> {
   try {
     const headers = {
       'User-Agent': 'rishabh-portfolio-api',
+      // Optional token: raises GitHub's 60 requests/hour anonymous limit.
+      ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}),
       Accept: 'application/vnd.github+json',
     };
 

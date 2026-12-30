@@ -14,15 +14,14 @@ export const profile = {
   leetcodeUrl: 'https://leetcode.com/u/rishabhgupta39/',
   leetcodeHandle: 'rishabhgupta39',
   headline: 'Rishabh Kumar Gupta',
-  tagline: 'I build multi-tenant backends and full-stack web apps. Seeking a Backend Engineering Internship.',
+  tagline: 'I build multi-tenant backends and full-stack web apps. Looking for a backend engineering internship.',
   summary:
-    'B.Tech IT undergraduate at AKGEC (2024–2028 · CGPA 8.1/10) working with TypeScript, Node.js, Express, PostgreSQL, Prisma ORM, and Redis. Experienced in REST API design, authentication, tenant isolation, and relational modeling.',
+    'B.Tech IT at AKGEC, 2024–2028, CGPA 8.1/10. I work mostly with TypeScript, Node.js, PostgreSQL and Redis on APIs, authentication and tenant isolation.',
   availability: 'Immediate Joiner · Backend Software Engineering Internship',
   navItems: [
     { id: 'projects', label: 'Projects' },
+    { id: 'achievements', label: 'Skills' },
     { id: 'leetcode', label: 'LeetCode' },
-    { id: 'github', label: 'GitHub' },
-    { id: 'achievements', label: 'Achievements' },
     { id: 'contact', label: 'Contact' },
   ],
   coreStack: [

@@ -122,9 +122,9 @@ export default function App() {
             consoleTarget={consoleTarget}
           />
           <ProjectsSection />
+          <AchievementsSection />
           <LeetCodeSection onStatsLoaded={setLeetcodeStats} />
           <GitHubActivitySection />
-          <AchievementsSection />
           <ContactSection />
         </main>
 
