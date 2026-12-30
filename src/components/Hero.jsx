@@ -9,14 +9,18 @@ import {
   RefreshCw,
   Search,
   Sun,
+  Terminal,
 } from 'lucide-react';
 import { profile } from '../data/profile';
+import { projectCategories } from '../data/projects';
+import { buildCurlCommand, buildProjectsQueryPath } from '../utils/portfolio';
 
 const ENDPOINTS = [
   { id: 'about', method: 'GET', path: '/api/about', label: 'GET /about' },
   { id: 'projects', method: 'GET', path: '/api/projects', label: 'GET /projects' },
   { id: 'leetcode', method: 'GET', path: '/api/leetcode', label: 'GET /leetcode' },
   { id: 'achievements', method: 'GET', path: '/api/achievements', label: 'GET /achievements' },
+  { id: 'health', method: 'GET', path: '/api/health', label: 'GET /health' },
 ];
 
 const FALLBACK_ABOUT = {
@@ -101,6 +105,9 @@ export function Hero({
   const [activeTab, setActiveTab] = useState('body');
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedCurl, setCopiedCurl] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [projectCategoryFilter, setProjectCategoryFilter] = useState('All');
   const [responseState, setResponseState] = useState({
     status: 200,
     statusText: 'OK',
@@ -168,6 +175,14 @@ export function Hero({
 
   useEffect(() => {
     if (consoleTarget && consoleTarget.path) {
+      if (consoleTarget.path.startsWith('/api/projects')) {
+        const queryIdx = consoleTarget.path.indexOf('?');
+        const nextCat =
+          queryIdx >= 0
+            ? new URLSearchParams(consoleTarget.path.slice(queryIdx + 1)).get('category') || 'All'
+            : 'All';
+        setProjectCategoryFilter(nextCat);
+      }
       executeRequest(consoleTarget.path);
     }
   }, [consoleTarget, executeRequest]);
@@ -201,6 +216,43 @@ export function Hero({
     }
   };
 
+  const handleCopyCurl = async () => {
+    try {
+      const origin = typeof window !== 'undefined' ? window.location.origin : '';
+      const cmd = buildCurlCommand(origin, selectedEndpoint, 'GET');
+      await navigator.clipboard.writeText(cmd);
+      setCopiedCurl(true);
+      setTimeout(() => setCopiedCurl(false), 1800);
+    } catch {
+      setCopiedCurl(false);
+    }
+  };
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 1800);
+    } catch {
+      setCopiedEmail(false);
+    }
+  };
+
+  const handleSelectEndpoint = (basePath) => {
+    if (basePath === '/api/projects') {
+      const targetPath = buildProjectsQueryPath(projectCategoryFilter);
+      executeRequest(targetPath);
+      return;
+    }
+    executeRequest(basePath);
+  };
+
+  const handleSelectProjectCategory = (cat) => {
+    setProjectCategoryFilter(cat);
+    executeRequest(buildProjectsQueryPath(cat));
+  };
+
+  const isProjectsEndpoint = selectedEndpoint.startsWith('/api/projects');
   const displayPayload = activeTab === 'body' ? responseState.body : responseState.headers;
   const jsonLines = JSON.stringify(displayPayload, null, 2).split('\n');
 
@@ -221,10 +273,16 @@ export function Hero({
 
       <div className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-8 lg:mb-10">
-          <p className="text-xs sm:text-sm text-muted truncate">
-            {profile.role}
-            <span aria-hidden="true" className="mx-2">/</span>
-            {profile.location}
+          <p className="inline-flex items-center gap-2 text-xs sm:text-sm text-muted truncate">
+            <span
+              aria-hidden="true"
+              className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"
+            />
+            <span className="truncate">
+              {profile.status}
+              <span aria-hidden="true" className="mx-2">/</span>
+              {profile.location}
+            </span>
           </p>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -334,6 +392,23 @@ export function Hero({
               >
                 LeetCode ({profile.leetcodeHandle})
               </a>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="inline-flex items-center gap-1.5 hover:text-ink transition-colors cursor-pointer"
+              >
+                {copiedEmail ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
+                    <span className="text-ink font-medium">Email copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Copy email</span>
+                  </>
+                )}
+              </button>
             </div>
           </motion.div>
 
@@ -386,12 +461,15 @@ export function Hero({
                 className="px-3 py-2 bg-console-bg border-b border-console-line flex items-center gap-1.5 overflow-x-auto"
               >
                 {ENDPOINTS.map((ep) => {
-                  const active = selectedEndpoint === ep.path;
+                  const active =
+                    ep.path === '/api/projects'
+                      ? isProjectsEndpoint
+                      : selectedEndpoint === ep.path;
                   return (
                     <button
                       key={ep.id}
                       type="button"
-                      onClick={() => executeRequest(ep.path)}
+                      onClick={() => handleSelectEndpoint(ep.path)}
                       aria-pressed={active}
                       className={`px-2.5 py-1.5 rounded-md font-mono text-xs whitespace-nowrap shrink-0 transition-colors ${
                         active
@@ -404,6 +482,36 @@ export function Hero({
                   );
                 })}
               </div>
+
+              {isProjectsEndpoint && (
+                <div
+                  role="group"
+                  aria-label="Filter /api/projects by category query parameter"
+                  className="px-3.5 py-2 bg-console-bar/60 border-b border-console-line flex items-center gap-2 overflow-x-auto"
+                >
+                  <span className="font-mono text-xs text-console-muted whitespace-nowrap shrink-0">
+                    ?category=
+                  </span>
+                  {projectCategories.map((cat) => {
+                    const active = projectCategoryFilter.toLowerCase() === cat.toLowerCase();
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => handleSelectProjectCategory(cat)}
+                        aria-pressed={active}
+                        className={`px-2 py-0.5 rounded font-mono text-xs whitespace-nowrap shrink-0 border transition-colors ${
+                          active
+                            ? 'border-amber/70 bg-amber/15 text-amber'
+                            : 'border-console-line text-console-muted hover:text-console-ink hover:border-console-muted/50'
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
               <div className="px-4 py-2 border-b border-console-line flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1" role="tablist" aria-label="Response view">
@@ -435,24 +543,45 @@ export function Hero({
                   </button>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleCopyJson}
-                  aria-label="Copy response JSON"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono text-console-muted hover:text-console-ink rounded-md hover:bg-console-bar transition-colors whitespace-nowrap shrink-0"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-amber" aria-hidden="true" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={handleCopyCurl}
+                    aria-label="Copy request as cURL command"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono text-console-muted hover:text-console-ink rounded-md hover:bg-console-bar transition-colors whitespace-nowrap shrink-0"
+                  >
+                    {copiedCurl ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-amber" aria-hidden="true" />
+                        <span>cURL copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>cURL</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleCopyJson}
+                    aria-label="Copy response JSON"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono text-console-muted hover:text-console-ink rounded-md hover:bg-console-bar transition-colors whitespace-nowrap shrink-0"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-amber" aria-hidden="true" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
 
               <div className="p-4 max-h-[420px] overflow-auto">

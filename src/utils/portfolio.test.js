@@ -1,9 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildContactCurlCommand,
+  buildCurlCommand,
   buildHeatmapMonths,
   buildHeatmapWeeks,
   buildMailtoHref,
+  buildProjectsQueryPath,
+  countProjectsByCategory,
   filterProjects,
   getNextTheme,
   resolveInitialTheme,
@@ -134,4 +138,48 @@ test('buildHeatmapMonths returns calendar month blocks with Sun-Sat alignment', 
   const dec15 = months[2].weeks.flat().find((d) => d?.date === '2026-12-15');
   assert.equal(dec15?.count, 5);
 });
+
+test('buildProjectsQueryPath encodes category filter cleanly', () => {
+  assert.equal(buildProjectsQueryPath('All'), '/api/projects');
+  assert.equal(buildProjectsQueryPath(''), '/api/projects');
+  assert.equal(buildProjectsQueryPath('Backend'), '/api/projects?category=Backend');
+  assert.equal(buildProjectsQueryPath('AI / ML'), '/api/projects?category=AI+%2F+ML');
+});
+
+test('buildCurlCommand formats GET and non-GET requests safely', () => {
+  assert.equal(
+    buildCurlCommand('https://example.com/', '/api/projects?category=Backend'),
+    'curl -i "https://example.com/api/projects?category=Backend"',
+  );
+  assert.equal(
+    buildCurlCommand('https://example.com', 'api/contact', 'POST'),
+    'curl -i -X POST "https://example.com/api/contact"',
+  );
+});
+
+test('countProjectsByCategory computes accurate counts including All', () => {
+  const sample = [
+    { id: '1', category: 'Backend' },
+    { id: '2', category: 'Backend' },
+    { id: '3', category: 'AI / ML' },
+  ];
+  assert.deepEqual(countProjectsByCategory(sample, ['All', 'Backend', 'AI / ML', 'Full-Stack']), {
+    All: 3,
+    Backend: 2,
+    'AI / ML': 1,
+    'Full-Stack': 0,
+  });
+});
+
+test('buildContactCurlCommand formats POST JSON and escapes single quotes', () => {
+  const cmd = buildContactCurlCommand('https://example.com/', {
+    name: "O'Brien",
+    email: 'obrien@acme.io',
+    message: "Let's talk about a backend role.",
+  });
+  assert.ok(cmd.startsWith('curl -i -X POST "https://example.com/api/contact" -H "Content-Type: application/json" -d \''));
+  assert.ok(cmd.includes("O'\\''Brien"));
+  assert.ok(cmd.includes('obrien@acme.io'));
+});
+
 

@@ -139,4 +139,27 @@ h1, h2, h3 {
     background: #ffffff !important;
     color: #0C0C0E !important;
   }
+  body:has(.print-resume-sheet) main {
+    display: none !important;
+  }
+  .print-resume-overlay {
+    position: static !important;
+    display: block !important;
+    padding: 0 !important;
+  }
+  .print-resume-sheet {
+    position: static !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0C0C0E !important;
+  }
+  .print-resume-sheet * {
+    color: #0C0C0E !important;
+    border-color: #d4d4d8 !important;
+  }
 }

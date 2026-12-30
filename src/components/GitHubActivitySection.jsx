@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowUpRight, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { profile } from '../data/profile';
 import { ScrollReveal } from './ScrollMotion';
 
@@ -88,19 +88,6 @@ export function GitHubActivitySection() {
           <div className="grid md:grid-cols-2 gap-8" aria-label="Loading GitHub activity">
             <div className="h-52 rounded-xl border border-line bg-surface animate-pulse" />
             <div className="h-52 rounded-xl border border-line bg-surface animate-pulse" />
-          </div>
-        ) : error && !data ? (
-          <div className="rounded-xl border border-line bg-surface p-6 text-sm text-muted flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <p>{error}</p>
-            <a
-              href={profile.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:text-accent-hover whitespace-nowrap shrink-0"
-            >
-              Open GitHub
-              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-            </a>
           </div>
         ) : data ? (
           <ScrollReveal delay={0.06}>

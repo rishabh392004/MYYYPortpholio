@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Download, ExternalLink, X } from 'lucide-react';
+import { Download, ExternalLink, Printer, X } from 'lucide-react';
 import { profile } from '../data/profile';
 import { achievements, education, responsibilities } from '../data/experience';
 import { billforge } from '../data/billforge';
@@ -33,7 +33,7 @@ export function ResumeModal({ open, onClose }) {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+    <div className="print-resume-overlay fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
       <div
         aria-hidden="true"
         onClick={onClose}
@@ -43,7 +43,7 @@ export function ResumeModal({ open, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="resume-modal-title"
-        className="relative z-10 w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-xl border border-line bg-surface p-6 sm:p-8"
+        className="print-resume-sheet relative z-10 w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-xl border border-line bg-surface p-6 sm:p-8"
       >
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-line">
           <div>
@@ -61,7 +61,7 @@ export function ResumeModal({ open, onClose }) {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 no-print">
+          <div className="flex flex-wrap items-center gap-2 shrink-0 no-print">
             <a
               href={profile.resumePdfUrl}
               download="Rishabh_Kumar_Gupta_Resume.pdf"
@@ -70,6 +70,14 @@ export function ResumeModal({ open, onClose }) {
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               Download PDF
             </a>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-line bg-canvas text-ink hover:bg-subtle transition-colors whitespace-nowrap"
+            >
+              <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+              Print résumé
+            </button>
             <a
               href={profile.resumePdfUrl}
               target="_blank"

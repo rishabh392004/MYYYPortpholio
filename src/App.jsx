@@ -121,7 +121,7 @@ export default function App() {
             recruiterView={recruiterOpen}
             consoleTarget={consoleTarget}
           />
-          <ProjectsSection />
+          <ProjectsSection onRunEndpoint={handleRunEndpoint} />
           <AchievementsSection />
           <LeetCodeSection onStatsLoaded={setLeetcodeStats} />
           <GitHubActivitySection />
@@ -136,6 +136,7 @@ export default function App() {
           onClose={() => setRecruiterOpen(false)}
           leetcodeStats={leetcodeStats}
           onOpenResume={() => setResumeOpen(true)}
+          onJumpToContact={() => handleJumpToSection('contact')}
         />
         <CommandPalette
           open={paletteOpen}

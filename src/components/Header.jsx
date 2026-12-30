@@ -17,7 +17,7 @@ export function Header({ activeSection }) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-canvas/95">
+    <header className="sticky top-0 z-40 border-b border-line bg-canvas">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-8">
         <a
           href="#top"

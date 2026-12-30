@@ -1,12 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Layers, Maximize2, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Layers, Maximize2, Terminal, X } from 'lucide-react';
+import { billforge } from '../data/billforge';
 import {
   additionalProjects,
   featuredProjects,
   projectCategories,
 } from '../data/projects';
-import { filterProjects } from '../utils/portfolio';
+import {
+  buildProjectsQueryPath,
+  countProjectsByCategory,
+  filterProjects,
+} from '../utils/portfolio';
 import { BillForgeFlow } from './BillForgeFlow';
 import { ScrollReveal } from './ScrollMotion';
 
@@ -130,15 +135,30 @@ function LightboxModal({ project, onClose }) {
   );
 }
 
-export function ProjectsSection() {
+export function ProjectsSection({ onRunEndpoint }) {
   const [category, setCategory] = useState('All');
   const [lightboxProject, setLightboxProject] = useState(null);
+  const [billforgeDetailsOpen, setBillforgeDetailsOpen] = useState(false);
+
+  const categoryCounts = useMemo(
+    () =>
+      countProjectsByCategory(
+        [BILLFORGE_PROJECT, ...featuredProjects, ...additionalProjects],
+        projectCategories,
+      ),
+    [],
+  );
 
   const showBillForge =
     category === 'All' || category.toLowerCase() === BILLFORGE_PROJECT.category.toLowerCase();
   const visibleFeatured = filterProjects(featuredProjects, category);
   const visibleAdditional = filterProjects(additionalProjects, category);
   const totalVisible = (showBillForge ? 1 : 0) + visibleFeatured.length + visibleAdditional.length;
+  const activeQueryPath = buildProjectsQueryPath(category);
+
+  const handleCategoryClick = (nextCategory) => {
+    setCategory(nextCategory);
+  };
 
   return (
     <section id="projects" className="py-16 sm:py-24 border-b border-line">
@@ -154,29 +174,49 @@ export function ProjectsSection() {
               </p>
             </div>
 
-            <div
-              role="group"
-              aria-label="Filter projects by category"
-              className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-subtle border border-line self-start md:self-auto"
-            >
-              {projectCategories.map((cat) => {
-                const active = category === cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setCategory(cat)}
-                    className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                      active
-                        ? 'bg-surface text-ink border border-line'
-                        : 'text-muted border border-transparent hover:text-ink'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                );
-              })}
+            <div className="flex flex-col sm:items-end gap-2 self-start md:self-auto">
+              <div
+                role="group"
+                aria-label="Filter projects by category"
+                className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-subtle border border-line"
+              >
+                {projectCategories.map((cat) => {
+                  const active = category === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => handleCategoryClick(cat)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                        active
+                          ? 'bg-surface text-ink border border-line'
+                          : 'text-muted border border-transparent hover:text-ink'
+                      }`}
+                    >
+                      <span>{cat}</span>
+                      <span
+                        className={`font-mono text-xs tabular-nums ${
+                          active ? 'text-muted' : 'text-muted/65'
+                        }`}
+                      >
+                        {categoryCounts[cat] ?? 0}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {onRunEndpoint && (
+                <button
+                  type="button"
+                  onClick={() => onRunEndpoint(activeQueryPath)}
+                  className="inline-flex items-center gap-1.5 font-mono text-xs text-muted hover:text-ink transition-colors self-start sm:self-end"
+                >
+                  <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Query GET {activeQueryPath}</span>
+                </button>
+              )}
             </div>
           </div>
         </ScrollReveal>
@@ -190,41 +230,135 @@ export function ProjectsSection() {
             {/* 01: BillForge — open unboxed editorial split + interactive architecture frame */}
             {showBillForge && (
               <ScrollReveal>
-                <article className="border-t border-line py-12 lg:py-16 grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-                  <div className="lg:col-span-5 space-y-6">
-                    <div className="space-y-3.5">
-                      <p className="font-mono text-xs text-muted tabular-nums">
-                        01 / {BILLFORGE_PROJECT.category} · {BILLFORGE_PROJECT.year} ·{' '}
-                        {BILLFORGE_PROJECT.badge}
+                <article className="border-t border-line py-12 lg:py-16 space-y-8">
+                  <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+                    <div className="lg:col-span-5 space-y-6">
+                      <div className="space-y-3.5">
+                        <p className="font-mono text-xs text-muted tabular-nums">
+                          01 /{' '}
+                          <button
+                            type="button"
+                            onClick={() => handleCategoryClick(BILLFORGE_PROJECT.category)}
+                            className="underline underline-offset-4 decoration-line hover:text-ink hover:decoration-ink transition-colors"
+                          >
+                            {BILLFORGE_PROJECT.category}
+                          </button>{' '}
+                          · {BILLFORGE_PROJECT.year} · {BILLFORGE_PROJECT.badge}
+                        </p>
+                        <h3 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-ink">
+                          {BILLFORGE_PROJECT.title}
+                        </h3>
+                        <p className="text-sm sm:text-base text-muted leading-relaxed max-w-[56ch]">
+                          {BILLFORGE_PROJECT.description}
+                        </p>
+                      </div>
+
+                      <p className="font-mono text-xs text-muted leading-relaxed pt-4 border-t border-line/80">
+                        {BILLFORGE_PROJECT.stack.join(' · ')}
                       </p>
-                      <h3 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-ink">
-                        {BILLFORGE_PROJECT.title}
-                      </h3>
-                      <p className="text-sm sm:text-base text-muted leading-relaxed max-w-[56ch]">
-                        {BILLFORGE_PROJECT.description}
-                      </p>
+
+                      <div className="flex flex-wrap items-center gap-4 pt-1">
+                        <a
+                          href={BILLFORGE_PROJECT.repoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium text-accent-fg bg-accent hover:bg-accent-hover rounded-lg transition-colors whitespace-nowrap shrink-0"
+                        >
+                          Read code on GitHub
+                          <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                        </a>
+
+                        <button
+                          type="button"
+                          onClick={() => setBillforgeDetailsOpen((prev) => !prev)}
+                          aria-expanded={billforgeDetailsOpen}
+                          aria-controls="billforge-engineering-notes"
+                          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink hover:opacity-75 transition-opacity whitespace-nowrap shrink-0"
+                        >
+                          <span>{billforgeDetailsOpen ? 'Hide decisions' : 'Decisions & trade-offs'}</span>
+                          <ChevronDown
+                            className={`w-4 h-4 transition-transform duration-200 ${
+                              billforgeDetailsOpen ? 'rotate-180' : ''
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </div>
                     </div>
 
-                    <p className="font-mono text-xs text-muted leading-relaxed pt-4 border-t border-line/80">
-                      {BILLFORGE_PROJECT.stack.join(' · ')}
-                    </p>
+                    <div className="lg:col-span-7 min-w-0 rounded-xl border border-line bg-surface p-5 sm:p-6">
+                      <BillForgeFlow />
+                    </div>
+                  </div>
 
-                    <div className="flex flex-wrap items-center gap-4 pt-1">
-                      <a
-                        href={BILLFORGE_PROJECT.repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium text-accent-fg bg-accent hover:bg-accent-hover rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  <AnimatePresence initial={false}>
+                    {billforgeDetailsOpen && (
+                      <motion.div
+                        id="billforge-engineering-notes"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
                       >
-                        Read code on GitHub
-                        <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                      </a>
-                    </div>
-                  </div>
+                        <div className="pt-8 border-t border-line grid lg:grid-cols-12 gap-8 lg:gap-12">
+                          <div className="lg:col-span-6 space-y-4">
+                            <h4 className="font-mono text-xs text-muted">
+                              Key engineering decisions ({billforge.decisions.length})
+                            </h4>
+                            <ul className="divide-y divide-line border-t border-b border-line">
+                              {billforge.decisions.map((item) => (
+                                <li key={item.title} className="py-3.5 space-y-1">
+                                  <p className="text-sm font-semibold text-ink">{item.title}</p>
+                                  <p className="text-sm text-muted leading-relaxed">{item.detail}</p>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
 
-                  <div className="lg:col-span-7 min-w-0 rounded-xl border border-line bg-surface p-5 sm:p-6">
-                    <BillForgeFlow />
-                  </div>
+                          <div className="lg:col-span-6 space-y-6">
+                            <div className="space-y-4">
+                              <h4 className="font-mono text-xs text-muted">
+                                Known trade-offs ({billforge.tradeoffs.length})
+                              </h4>
+                              <ul className="divide-y divide-line border-t border-b border-line">
+                                {billforge.tradeoffs.map((item) => (
+                                  <li key={item.area} className="py-3.5 space-y-1">
+                                    <p className="text-sm font-semibold text-ink">{item.area}</p>
+                                    <p className="text-sm text-muted leading-relaxed">{item.detail}</p>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+
+                            <div className="space-y-2.5 pt-1">
+                              <p className="font-mono text-xs text-muted">
+                                Status · {billforge.currentStatus.phase}
+                              </p>
+                              <div className="grid sm:grid-cols-2 gap-4 text-xs leading-relaxed">
+                                <div className="space-y-1.5">
+                                  <p className="font-medium text-ink">Shipped</p>
+                                  <ul className="space-y-1 text-muted list-disc pl-4">
+                                    {billforge.currentStatus.done.map((item) => (
+                                      <li key={item}>{item}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                                <div className="space-y-1.5">
+                                  <p className="font-medium text-ink">Next milestone</p>
+                                  <ul className="space-y-1 text-muted list-disc pl-4">
+                                    {billforge.currentStatus.next.map((item) => (
+                                      <li key={item}>{item}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </article>
               </ScrollReveal>
             )}
@@ -265,7 +399,15 @@ export function ProjectsSection() {
                     >
                       <div className="space-y-3.5">
                         <p className="font-mono text-xs text-muted tabular-nums">
-                          {numLabel} / {project.category} · {project.year} · {project.badge}
+                          {numLabel} /{' '}
+                          <button
+                            type="button"
+                            onClick={() => handleCategoryClick(project.category)}
+                            className="underline underline-offset-4 decoration-line hover:text-ink hover:decoration-ink transition-colors"
+                          >
+                            {project.category}
+                          </button>{' '}
+                          · {project.year} · {project.badge}
                         </p>
                         <h3 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-ink">
                           {project.title}
@@ -335,7 +477,14 @@ export function ProjectsSection() {
                               {project.title}
                             </h4>
                             <p className="font-mono text-xs text-muted mt-0.5 tabular-nums">
-                              {project.category} · {project.year}
+                              <button
+                                type="button"
+                                onClick={() => handleCategoryClick(project.category)}
+                                className="underline underline-offset-4 decoration-line hover:text-ink hover:decoration-ink transition-colors"
+                              >
+                                {project.category}
+                              </button>{' '}
+                              · {project.year}
                             </p>
                           </div>
                         </div>

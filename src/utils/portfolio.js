@@ -147,5 +147,45 @@ export function buildHeatmapMonths(submissionCalendar = {}, monthsCount = 12, no
 
   return months;
 }
+export function buildProjectsQueryPath(category) {
+  const trimmed = typeof category === 'string' ? category.trim() : '';
+  if (!trimmed || trimmed.toLowerCase() === 'all') {
+    return '/api/projects';
+  }
+  const params = new URLSearchParams({ category: trimmed });
+  return `/api/projects?${params.toString()}`;
+}
 
+export function buildCurlCommand(origin, endpointPath, method = 'GET') {
+  const base = (origin || '').replace(/\/+$/, '');
+  const path = endpointPath.startsWith('/') ? endpointPath : `/${endpointPath}`;
+  const url = base ? `${base}${path}` : path;
+  const upperMethod = String(method || 'GET').toUpperCase();
+  if (upperMethod === 'GET') {
+    return `curl -i "${url}"`;
+  }
+  return `curl -i -X ${upperMethod} "${url}"`;
+}
+
+export function countProjectsByCategory(projects, categories) {
+  const counts = {};
+  for (const cat of categories) {
+    counts[cat] = cat === 'All'
+      ? projects.length
+      : projects.filter((project) => project.category === cat).length;
+  }
+  return counts;
+}
+
+export function buildContactCurlCommand(origin, { name = '', email = '', message = '' } = {}) {
+  const base = (origin || '').replace(/\/+$/, '');
+  const url = base ? `${base}/api/contact` : '/api/contact';
+  const payload = JSON.stringify({
+    name: name.trim() || 'Your Name',
+    email: email.trim() || 'you@company.com',
+    message: message.trim() || 'Hi Rishabh, we have a backend internship opening.',
+  });
+  const escapedPayload = payload.replace(/'/g, "'\\''");
+  return `curl -i -X POST "${url}" -H "Content-Type: application/json" -d '${escapedPayload}'`;
+}
 

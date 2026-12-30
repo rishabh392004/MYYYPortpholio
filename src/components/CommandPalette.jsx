@@ -25,8 +25,10 @@ export function CommandPalette({
       { id: 'nav-contact', group: 'Navigate', label: 'Jump to Contact (POST /contact)', hint: '#contact', run: () => onJumpToSection('contact') },
       { id: 'api-about', group: 'API Console', label: 'Send GET /api/about', hint: '200 OK', run: () => onRunEndpoint('/api/about') },
       { id: 'api-projects', group: 'API Console', label: 'Send GET /api/projects', hint: '200 OK', run: () => onRunEndpoint('/api/projects') },
+      { id: 'api-projects-backend', group: 'API Console', label: 'Send GET /api/projects?category=Backend', hint: 'filter', run: () => onRunEndpoint('/api/projects?category=Backend') },
       { id: 'api-leetcode', group: 'API Console', label: 'Send GET /api/leetcode', hint: 'live', run: () => onRunEndpoint('/api/leetcode') },
       { id: 'api-achievements', group: 'API Console', label: 'Send GET /api/achievements', hint: '200 OK', run: () => onRunEndpoint('/api/achievements') },
+      { id: 'api-health', group: 'API Console', label: 'Send GET /api/health', hint: '200 OK', run: () => onRunEndpoint('/api/health') },
       { id: 'act-recruiter', group: 'Actions', label: 'Toggle Recruiter view', hint: 'summary', run: onToggleRecruiterView },
       { id: 'act-resume', group: 'Actions', label: 'Preview or download résumé PDF', hint: 'PDF', run: onOpenResume },
       {

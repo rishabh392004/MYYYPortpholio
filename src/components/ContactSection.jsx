@@ -1,15 +1,44 @@
 import { useState } from 'react';
-import { Check, Copy, Mail, Send } from 'lucide-react';
+import { Check, Copy, Mail, Send, Terminal } from 'lucide-react';
 import { profile } from '../data/profile';
-import { buildMailtoHref, validateContactForm } from '../utils/portfolio';
+import {
+  buildContactCurlCommand,
+  buildMailtoHref,
+  validateContactForm,
+} from '../utils/portfolio';
 import { ScrollReveal } from './ScrollMotion';
+
+const MESSAGE_MAX_LENGTH = 2000;
+
+const QUICK_FILL_TEMPLATES = [
+  {
+    id: 'internship',
+    label: 'Internship role',
+    message:
+      "Hi Rishabh, I came across your portfolio and BillForge repo. We're hiring for a backend engineering intern and would love to chat about your availability.",
+  },
+  {
+    id: 'project',
+    label: 'Backend project',
+    message:
+      "Hi Rishabh, I'd like to discuss a backend/API project collaboration. Let me know a good time to connect this week.",
+  },
+  {
+    id: 'intro',
+    label: 'Quick intro',
+    message:
+      "Hi Rishabh, I enjoyed exploring your running API portfolio. I'd love to connect and keep you in mind for upcoming backend roles.",
+  },
+];
 
 export function ContactSection() {
   const [form, setForm] = useState({ name: '', email: '', message: '', website: '' });
+  const [activeTemplateId, setActiveTemplateId] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [apiResult, setApiResult] = useState(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedCurl, setCopiedCurl] = useState(false);
 
   const handleCopyEmail = async () => {
     try {
@@ -19,6 +48,42 @@ export function ContactSection() {
     } catch {
       setCopiedEmail(false);
     }
+  };
+
+  const handleCopyCurl = async () => {
+    try {
+      const origin = typeof window !== 'undefined' ? window.location.origin : '';
+      const cmd = buildContactCurlCommand(origin, form);
+      await navigator.clipboard.writeText(cmd);
+      setCopiedCurl(true);
+      setTimeout(() => setCopiedCurl(false), 1800);
+    } catch {
+      setCopiedCurl(false);
+    }
+  };
+
+  const handleApplyTemplate = (template) => {
+    setActiveTemplateId(template.id);
+    setForm((prev) => ({ ...prev, message: template.message }));
+    setFieldErrors((prev) => {
+      if (!prev.message) return prev;
+      const next = { ...prev };
+      delete next.message;
+      return next;
+    });
+  };
+
+  const updateField = (field, value) => {
+    if (field === 'message') {
+      setActiveTemplateId('');
+    }
+    setForm((prev) => ({ ...prev, [field]: value }));
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
   };
 
   const handleSubmit = async (event) => {
@@ -58,6 +123,7 @@ export function ContactSection() {
 
       if (res.ok && payload.delivery === 'email_sent') {
         setForm({ name: '', email: '', message: '', website: '' });
+        setActiveTemplateId('');
       }
     } catch {
       const elapsed = Math.max(1, Math.round(performance.now() - started));
@@ -175,12 +241,54 @@ export function ContactSection() {
             noValidate
             className="rounded-xl border border-line bg-surface p-5 sm:p-6 space-y-4"
           >
-            <div className="flex items-center justify-between gap-2 pb-3 border-b border-line">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-line">
               <span className="font-mono text-xs font-medium text-ink">
                 <span className="text-accent mr-2">POST</span>
                 /api/contact
               </span>
-              <span className="font-mono text-xs text-muted">Rate limit: 5 / 10m</span>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleCopyCurl}
+                  aria-label="Copy POST contact request as cURL command"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-line bg-canvas text-xs font-mono text-muted hover:text-ink hover:bg-subtle transition-colors whitespace-nowrap"
+                >
+                  {copiedCurl ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
+                      <span className="text-ink">cURL copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Copy cURL</span>
+                    </>
+                  )}
+                </button>
+                <span className="hidden sm:inline font-mono text-xs text-muted">5 / 10m</span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-muted mr-0.5">Quick fill:</span>
+              {QUICK_FILL_TEMPLATES.map((template) => {
+                const active = activeTemplateId === template.id;
+                return (
+                  <button
+                    key={template.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => handleApplyTemplate(template)}
+                    className={`px-2.5 py-1 text-xs rounded-md border transition-colors whitespace-nowrap ${
+                      active
+                        ? 'border-accent bg-accent text-accent-fg font-medium'
+                        : 'border-line bg-canvas text-muted hover:text-ink hover:bg-subtle'
+                    }`}
+                  >
+                    {template.label}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Honeypot spam protection field — hidden from humans & screen readers */}
@@ -208,7 +316,7 @@ export function ContactSection() {
                   type="text"
                   autoComplete="name"
                   value={form.name}
-                  onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
+                  onChange={(e) => updateField('name', e.target.value)}
                   placeholder="Your name"
                   aria-invalid={Boolean(fieldErrors.name)}
                   className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-line bg-canvas text-ink placeholder:text-muted/70"
@@ -228,7 +336,7 @@ export function ContactSection() {
                   type="email"
                   autoComplete="email"
                   value={form.email}
-                  onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
+                  onChange={(e) => updateField('email', e.target.value)}
                   placeholder="you@company.com"
                   aria-invalid={Boolean(fieldErrors.email)}
                   className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-line bg-canvas text-ink placeholder:text-muted/70"
@@ -240,15 +348,21 @@ export function ContactSection() {
             </div>
 
             <div>
-              <label htmlFor="contact-message" className="block text-xs font-medium text-ink mb-1.5">
-                Message
-              </label>
+              <div className="flex items-baseline justify-between gap-2 mb-1.5">
+                <label htmlFor="contact-message" className="block text-xs font-medium text-ink">
+                  Message
+                </label>
+                <span className="font-mono text-xs text-muted tabular-nums">
+                  {form.message.length}/{MESSAGE_MAX_LENGTH}
+                </span>
+              </div>
               <textarea
                 id="contact-message"
                 name="message"
                 rows={4}
+                maxLength={MESSAGE_MAX_LENGTH}
                 value={form.message}
-                onChange={(e) => setForm((prev) => ({ ...prev, message: e.target.value }))}
+                onChange={(e) => updateField('message', e.target.value)}
                 placeholder="Tell me about the internship, role, or project."
                 aria-invalid={Boolean(fieldErrors.message)}
                 className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-line bg-canvas text-ink placeholder:text-muted/70 resize-y"
